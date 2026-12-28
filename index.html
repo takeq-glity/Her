@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Her</title>
+  <meta name="description" content="Diagnostic sequence initialized." />
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#0d0d12" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Her" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' fill='%230d0d12'/%3E%3Ccircle cx='256' cy='256' r='118' fill='none' stroke='%23f4f1ea' stroke-width='10'/%3E%3Ctext x='256' y='284' text-anchor='middle' fill='%23f4f1ea' font-size='96' font-family='Georgia, serif'%3EHer%3C/text%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0d0d12;
+      --surface: #161620;
+      --surface-2: #1f1f2d;
+      --text: #f3f1ec;
+      --muted: #a6a3b5;
+      --accent: #f4a7c4;
+      --accent-2: #9be7d8;
+      --border: rgba(255, 255, 255, 0.1);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      background: radial-gradient(circle at top, #1b1929 0%, var(--bg) 62%);
+      color: var(--text);
+      font-family: "Sarabun", "Prompt", sans-serif;
+      display: flex;
+      justify-content: center;
+      padding: max(18px, env(safe-area-inset-top)) 16px max(28px, env(safe-area-inset-bottom));
+    }
+
+    .app {
+      width: 100%;
+      max-width: 640px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 14px;
+      background: rgba(22, 22, 32, 0.85);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      backdrop-filter: blur(10px);
+    }
+
+    .brand {
+      font-family: "Prompt", sans-serif;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      font-size: 1rem;
+    }
+
+    .btn {
+      font-family: "Prompt", sans-serif;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #0d0d12;
+      border: none;
+      font-weight: 600;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 24px 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+    }
+
+    h1, h2 {
+      font-family: "Prompt", sans-serif;
+      margin: 0 0 10px;
+      font-weight: 600;
+    }
+
+    h1 {
+      font-size: 2rem;
+      letter-spacing: 0.04em;
+    }
+
+    p {
+      margin: 0 0 14px;
+      line-height: 1.7;
+      color: var(--text);
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .input {
+      width: 100%;
+      padding: 14px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 1rem;
+      font-family: "Sarabun", sans-serif;
+      margin-bottom: 14px;
+      outline: none;
+    }
+
+    .input:focus {
+      border-color: var(--accent);
+    }
+
+    .choices {
+      display: grid;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .choice {
+      text-align: left;
+      width: 100%;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .stat {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+    }
+
+    .stat-label {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .stat-val {
+      font-family: "Prompt", sans-serif;
+      font-size: 1.25rem;
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    .clue {
+      border-left: 3px solid var(--accent);
+      padding: 10px 14px;
+      background: rgba(244, 167, 196, 0.08);
+      border-radius: 0 12px 12px 0;
+      margin: 14px 0;
+      font-size: 0.95rem;
+    }
+
+    .avatar-wrap {
+      display: flex;
+      justify-content: center;
+      margin: 16px 0;
+    }
+
+    .avatar-ring {
+      width: 112px;
+      height: 112px;
+      border-radius: 50%;
+      background: conic-gradient(from 0deg, var(--accent), var(--accent-2), var(--accent));
+      display: grid;
+      place-items: center;
+      transition: transform 0.8s ease;
+    }
+
+    .avatar-ring.merged {
+      transform: scale(1.08) rotate(180deg);
+    }
+
+    .avatar-core {
+      width: 98px;
+      height: 98px;
+      border-radius: 50%;
+      background: var(--bg);
+      display: grid;
+      place-items: center;
+      font-family: "Prompt", sans-serif;
+      font-size: 1.35rem;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <div class="brand">HER</div>
+      <button id="soundToggle" class="btn" type="button">เสียง: เปิด</button>
+    </header>
+
+    <section id="screenGate" class="card">
+      <p class="muted" style="letter-spacing: 0.14em; text-transform: uppercase;">Protocol 00</p>
+      <h1>Her</h1>
+      <p>แบบทดสอบคัดกรองจิตวิญญาณก่อนเข้าสู่ระบบ โปรดตอบคำถามต่อไปนี้ด้วยความสัตย์จริง ข้อมูลของคุณจะถูกบันทึกเป็นตัวแปรหลักตลอดทั้งเซสชัน</p>
+      <p><strong>คำถาม:</strong> สิ่งที่คุณไม่อยากสูญเสียที่สุดในตอนนี้คืออะไร?</p>
+      <form id="gateForm">
+        <input id="gateInput" class="input" type="text" placeholder="พิมพ์คำตอบที่แม่นยำที่สุดของคุณ..." required autocomplete="off" />
+        <button class="btn btn-primary" style="width: 100%;" type="submit">ยืนยันและเข้าสู่ระบบ</button>
+      </form>
+    </section>
+
+    <section id="screenLoading" class="card hidden" style="text-align: center; padding: 48px 20px;">
+      <div class="avatar-wrap">
+        <div class="avatar-ring">
+          <div class="avatar-core">...</div>
+        </div>
+      </div>
+      <h2>กำลังประมวลผลโครงสร้างจิตใจ...</h2>
+      <p class="muted">อย่าปิดหน้าต่างนี้จนกว่าการเชื่อมโยงจะเสร็จสมบูรณ์</p>
+    </section>
+
+    <section id="screenGame" class="hidden" style="display: flex; flex-direction: column; gap: 14px;">
+      <div class="stats">
+        <div class="stat">
+          <div class="stat-label">ความปลง</div>
+          <div id="statDetachment" class="stat-val">0</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">ความมั่นใจ</div>
+          <div id="statConfidence" class="stat-val">50</div>
+        </div>
+      </div>
+
+      <article class="card">
+        <p id="questTag" class="muted" style="letter-spacing: 0.1em;">QUEST 1 / 3</p>
+        <h2 id="questTitle"></h2>
+        <p id="questBody"></p>
+        <div id="questClue" class="clue"></div>
+        <div id="questChoices" class="choices"></div>
+      </article>
+    </section>
+
+    <section id="screenEnding" class="card hidden" style="text-align: center;">
+      <div class="avatar-wrap">
+        <div id="endingRing" class="avatar-ring">
+          <div class="avatar-core">I / Her</div>
+        </div>
+      </div>
+      <h2>คุณเจอเธอแล้ว</h2>
+      <p id="endingText"></p>
+      <p id="endingStats" class="muted"></p>
+      <button id="restartBtn" class="btn btn-primary" style="margin-top: 10px;" type="button">เริ่มใหม่อีกครั้ง</button>
+    </section>
+  </main>
+
+  <script>
+    const state = {
+      answer: "",
+      questIndex: 0,
+      detachment: 0,
+      confidence: 50,
+      soundOn: true
+    };
+
+    const quests = [
+      {
+        title: "ลุงขายกาแฟหน้าปากซอย",
+        body: "คุณถามหาผู้หญิงที่ตามหา ลุงชะงักแล้วมองหน้าคุณ: \"เมื่อกี้เพิ่งมีคนถามหาคำว่า 'ANSWER_PLACEHOLDER' เหมือนคุณเป๊ะเลย แต่เสียงเบากว่านี้\"",
+        clue: "เบาะแส: ลายมือบนแก้วกาแฟเป็นลายมือเดียวกับที่คุณใช้จดบันทึก",
+        choices: [
+          { label: "เถียงว่าลุงจำผิด ผมเพิ่งมาถึง", d: 5, c: 10 },
+          { label: "รับกาแฟมาดื่มเงียบๆ แล้วปล่อยผ่าน", d: 20, c: -5 }
+        ]
+      },
+      {
+        title: "ร้านหนังสือที่ปิดไฟครึ่งเดียว",
+        body: "เจ้าของร้านยื่นสมุดปกแข็งให้: \"คนที่ฝากไว้บอกว่า ถ้าคุณตอบว่า 'ANSWER_PLACEHOLDER' จริง ให้เปิดหน้าสุดท้าย\"",
+        clue: "เบาะแส: หน้าสุดท้ายมีแค่คำว่า 'รออยู่ตรงนี้มาตลอด'",
+        choices: [
+          { label: "ฉีกหน้ากระดาษทิ้ง ไม่เชื่อเรื่องงมงาย", d: 10, c: 15 },
+          { label: "พับเก็บใส่กระเป๋าเสื้อฝั่งซ้าย", d: 25, c: 0 }
+        ]
+      },
+      {
+        title: "ชานชาลาสุดท้ายก่อนเที่ยงคืน",
+        body: "เงาผู้หญิงยืนหันหลังให้คุณ เมื่อเธอหันกลับมา ใบหน้ากลับนิ่งสนิทเหมือนกระจกที่สะท้อนคำว่า 'ANSWER_PLACEHOLDER' กลับไป",
+        clue: "เบาะแส: ไม่มีเสียงฝีเท้าอื่นนอกจากเสียงหายใจของคุณเอง",
+        choices: [
+          { label: "เดินเข้าไปถามตรงๆ ว่าเธอคือใคร", d: 15, c: 10 },
+          { label: "หลับตาลงแล้วฟังสิ่งที่เธอไม่ได้พูด", d: 30, c: -10 }
+        ]
+      }
+    ];
+
+    const el = {
+      gate: document.getElementById("screenGate"),
+      loading: document.getElementById("screenLoading"),
+      game: document.getElementById("screenGame"),
+      ending: document.getElementById("screenEnding"),
+      gateForm: document.getElementById("gateForm"),
+      gateInput: document.getElementById("gateInput"),
+      statDetachment: document.getElementById("statDetachment"),
+      statConfidence: document.getElementById("statConfidence"),
+      questTag: document.getElementById("questTag"),
+      questTitle: document.getElementById("questTitle"),
+      questBody: document.getElementById("questBody"),
+      questClue: document.getElementById("questClue"),
+      questChoices: document.getElementById("questChoices"),
+      endingRing: document.getElementById("endingRing"),
+      endingText: document.getElementById("endingText"),
+      endingStats: document.getElementById("endingStats"),
+      restartBtn: document.getElementById("restartBtn"),
+      soundToggle: document.getElementById("soundToggle")
+    };
+
+    function playTone(freq = 440, duration = 0.14) {
+      if (!state.soundOn) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.06, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + duration);
+      } catch (_) {}
+    }
+
+    function showScreen(target) {
+      [el.gate, el.loading, el.game, el.ending].forEach((s) => s.classList.add("hidden"));
+      target.classList.remove("hidden");
+    }
+
+    function renderQuest() {
+      const q = quests[state.questIndex];
+      const safeAnswer = state.answer.replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      el.statDetachment.textContent = state.detachment;
+      el.statConfidence.textContent = state.confidence;
+      el.questTag.textContent = `QUEST ${state.questIndex + 1} / ${quests.length}`;
+      el.questTitle.textContent = q.title;
+      el.questBody.innerHTML = q.body.replace("ANSWER_PLACEHOLDER", safeAnswer);
+      el.questClue.textContent = q.clue;
+      el.questChoices.innerHTML = "";
+
+      q.choices.forEach((choice) => {
+        const btn = document.createElement("button");
+        btn.className = "btn choice";
+        btn.type = "button";
+        btn.textContent = choice.label;
+        btn.addEventListener("click", () => {
+          playTone(520, 0.12);
+          state.detachment += choice.d;
+          state.confidence = Math.max(0, Math.min(100, state.confidence + choice.c));
+          state.questIndex += 1;
+          if (state.questIndex < quests.length) {
+            renderQuest();
+          } else {
+            renderEnding();
+          }
+        });
+        el.questChoices.appendChild(btn);
+      });
+    }
+
+    function renderEnding() {
+      showScreen(el.ending);
+      playTone(660, 0.35);
+      setTimeout(() => el.endingRing.classList.add("merged"), 120);
+
+      const tone = state.detachment >= 55
+        ? "คุณไม่ได้แพ้ให้การตามหา แค่ยอมรับว่าอีกด้านหนึ่งของตัวคุณเองก็อยากถูกฟังบ้าง"
+        : "คุณพยายามไล่จับเงาจนลืมดูว่าคนที่ยืนถือคำตอบอยู่คือคุณคนเดียวกัน";
+
+      el.endingText.textContent = `ไม่มีใครหายไปไหนเลย เธอคืออีกด้านหนึ่งของตัวคุณเองที่เก็บคำว่า "${state.answer}" เอาไว้ — ${tone}`;
+      el.endingStats.textContent = `สรุปผล: ความปลง ${state.detachment} | ความมั่นใจ ${state.confidence}`;
+    }
+
+    el.gateForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      state.answer = el.gateInput.value.trim();
+      if (!state.answer) return;
+      state.questIndex = 0;
+      state.detachment = 0;
+      state.confidence = 50;
+      el.endingRing.classList.remove("merged");
+      playTone(390, 0.18);
+      showScreen(el.loading);
+
+      setTimeout(() => {
+        showScreen(el.game);
+        renderQuest();
+      }, 1350);
+    });
+
+    el.restartBtn.addEventListener("click", () => {
+      el.gateInput.value = "";
+      showScreen(el.gate);
+    });
+
+    el.soundToggle.addEventListener("click", () => {
+      state.soundOn = !state.soundOn;
+      el.soundToggle.textContent = state.soundOn ? "เสียง: เปิด" : "เสียง: ปิด";
+    });
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
